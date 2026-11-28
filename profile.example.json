@@ -1,0 +1,21 @@
+{
+  "name": "Your Name",
+  "about": "Self-taught developer building AI agents, looking for opportunities that reward shipping real projects. Comfortable with Python and JavaScript.",
+  "keywords": "developer AI agents open to international applicants remote",
+  "must_have": ["open to applicants from anywhere", "clear deadline or rolling basis"],
+  "avoid": ["pay-to-apply", "requires US residency", "already expired"],
+  "lanes": {
+    "hackathons": [
+      "developer hackathon with prizes open for submissions",
+      "online AI hackathon this month"
+    ],
+    "scholarships": [
+      "scholarship for software developers or computer science students open now",
+      "fully funded fellowship technology open applications"
+    ],
+    "jobs": [
+      "remote junior developer job open to worldwide candidates",
+      "remote AI engineer contract opportunity"
+    ]
+  }
+}
