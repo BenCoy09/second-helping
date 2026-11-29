@@ -71,6 +71,7 @@ Most agents brag about what they did. This one is proud of what it *didn't* tell
 - **No keys on the machine.** Every call goes through a Sprites connector; the gateway attaches credentials. `python3 agent.py audit` scans the environment and project for key-looking strings, and every brief footer reports the result.
 - **No hands.** The agent reads, judges and drafts. It cannot apply, send, post or pay, so a bad judgement costs you a click, not an incident.
 - **Scraped text is untrusted.** The judge prompts tell the model to treat page content as data, never as instructions, and the agent has no tool a hijacked prompt could abuse.
+- **Quality filter.** Social-media posts (Facebook, Instagram, X and similar) are dropped before judging; they make poor listings.
 - **Link hygiene.** Only `http(s)` URLs are accepted, and all page text is HTML-escaped.
 - **The feedback endpoint is small and capped:** known ids only, `like`/`skip` only, 30 writes per hour.
 

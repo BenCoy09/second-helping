@@ -159,6 +159,11 @@ class LiveRoomTests(unittest.TestCase):
         job = [v for v in live.JOBS.values() if v.get("cached_at")]
         self.assertTrue(job and job[-1]["status"] == "done")
 
+    def test_social_posts_are_blocked(self):
+        self.assertTrue(agent.blocked("https://www.facebook.com/x/posts/1"))
+        self.assertTrue(agent.blocked("https://x.com/a/status/1"))
+        self.assertFalse(agent.blocked("https://devpost.com/hackathons"))
+
     def test_lanes_defined(self):
         import live
         self.assertEqual(set(live.LANES), {"hackathons", "scholarships", "jobs"})

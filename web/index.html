@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Second Helping — the agent that knows when to stay quiet</title>
+<meta property="og:title" content="Second Helping"><meta property="og:description" content="An opportunity agent that scans hackathons, scholarships and jobs, and stays quiet unless two AI judges agree."><meta property="og:type" content="website">
 <meta name="description" content="Second Helping scans hackathons, scholarships and jobs, has two AI judges argue about each one, and only interrupts you when they agree.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='none' stroke='%231e2b25' stroke-width='3'/%3E%3Ccircle cx='20' cy='20' r='8' fill='%23c8472b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,6 +71,10 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fon
 .duel>div:not(.dv){display:flex;align-items:center;gap:10px;font-size:14px}.duel>div>span:first-child{width:70px;color:var(--mut)}.duel .meter{flex:1;width:auto}.duel .dv{font-weight:600;font-size:14px;margin:2px 0 10px}.duel .dv.ok{color:var(--grn)}.duel .dv.no{color:var(--acc)}.duel .dv:last-child{margin-bottom:0}
 .pow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mut)}.pow b{color:var(--ink);width:100%}.pow span{background:var(--tint);border-radius:99px;padding:3px 11px}
 .vs{margin:8px 0 4px;display:grid;gap:5px}.vs div{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}.vs div span:first-child{width:62px}.vs .meter{flex:1;width:auto}.vs .meter.sk i{background:var(--acc)}
+.rulelab{max-width:720px}.rulelab label{gap:16px}
+.cols5{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.code{position:relative;background:#16201b;color:#e8e3d3;border-radius:12px;padding:16px 18px;font:14px/1.7 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
+.code button{position:absolute;top:8px;right:8px;font:600 12px Inter,sans-serif;border:0;border-radius:8px;padding:5px 10px;background:#e8e3d3;color:#16201b;cursor:pointer}
 </style>
 </head>
 <body>
@@ -80,7 +85,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fon
    <circle class="dot" cx="20" cy="22" r="8" fill="var(--acc)"/>
    <path class="st" d="M15 11c-2-2 2-3 0-5M21 11c-2-2 2-3 0-5M27 11c-2-2 2-3 0-5" fill="none" stroke="var(--grn)" stroke-width="1.8" stroke-linecap="round"/>
   </svg><b>Second Helping</b></a>
- <nav id="nav"><a href="#try">Try it live</a><a href="#brief">Latest brief</a><a href="#how">How it works</a><a href="#trust">Trust</a><a href="#faq">FAQ</a></nav>
+ <nav id="nav"><a href="#try">Try it live</a><a href="#brief">Latest brief</a><a href="#how">How it works</a><a href="#trust">Trust</a><a href="#own">Run your own</a><a href="#faq">FAQ</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -116,7 +121,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fon
 
 <section id="brief" class="room">
  <div class="eyebrow">Latest brief</div>
- <h2 style="margin-top:6px;font-size:34px">What the agent found on its last full run</h2><p class="hint">Across hackathons, scholarships and jobs. The buttons teach it your taste.</p>
+ <h2 style="margin-top:6px;font-size:34px">What the agent found on its last full run</h2><p class="hint">Across hackathons, scholarships and jobs. The buttons teach it your taste. <a href="feed.xml">Subscribe via RSS</a>: only the finds both judges agreed on.</p>
  <div class="stats" id="stats"></div>
  <div class="chips" id="chips" role="group" aria-label="Filter by lane"></div>
  <h2>Worth your attention</h2><p class="hint">Both judges agreed on these.</p><div id="act" class="grid2"></div>
@@ -135,7 +140,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fon
   <div class="step"><h3>Decide</h3><p class="hint">Agreement means act. Disagreement means it stays quiet.</p></div>
  </div>
  <h2>What each connector does</h2><p class="hint">Every call goes through a Sprites connector gateway. No API key is on this machine.</p>
- <div class="cols">
+ <div class="cols5">
   <div class="card"><h3>Tavily</h3><p class="hint">Fresh web search for candidate hackathons, scholarships and jobs.</p></div>
   <div class="card"><h3>Apify</h3><p class="hint">The rag-web-browser Actor deep-reads pages when a search snippet is not enough.</p></div>
   <div class="card"><h3>Pinecone</h3><p class="hint">Taste memory. Your likes and skips are embedded and stored, then recalled to guide the judges next time.</p></div>
@@ -143,7 +148,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fon
   <div class="card"><h3>Fly Sprite</h3><p class="hint">Runs the agent and this site on a hardware-isolated sandbox that sleeps when idle.</p></div>
  </div>
  <h2>Try the rule yourself</h2><p class="hint">Move the sliders. This runs the same math the agent uses.</p>
- <div class="lab">
+ <div class="lab rulelab">
   <label>Advocate fit <span id="va">80</span></label><input id="fa" type="range" min="0" max="100" value="80">
   <label>Skeptic fit <span id="vb">55</span></label><input id="fb" type="range" min="0" max="100" value="55">
   <label><span>They disagree on "act now"</span><input id="fd" type="checkbox"></label>
@@ -163,6 +168,16 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fon
  </div>
 </section>
 
+<section id="own" class="room">
+ <div class="eyebrow">Run your own</div><h1>Make it yours in four commands.</h1>
+ <p class="lead">Second Helping is open source and uses only the Python standard library. Run it on a free Fly Sprite or any Linux machine, tell it what you are looking for, and it keeps its own brief.</p>
+ <div class="code" id="cmds">git clone https://github.com/BenCoy09/second-helping && cd second-helping
+cp .env.example .env      # paste your connector gateway URLs
+python3 agent.py init     # four questions about you
+python3 agent.py run && python3 agent.py serve<button id="copy" type="button">Copy</button></div>
+ <p class="hint" style="margin-top:12px">Add <code>python3 agent.py watch --every 360</code> to re-scan every six hours. Full guide and tests are in the <a href="https://github.com/BenCoy09/second-helping" rel="noopener">README</a>.</p>
+</section>
+
 <section id="faq" class="room">
  <div class="eyebrow">FAQ</div><h1>Questions people ask.</h1>
  <div class="faq" id="faqlist"></div>
@@ -177,7 +192,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
 
 /* single page: smooth scroll without touching the address bar */
-const rooms=['try','brief','how','trust','faq'];
+const rooms=['try','brief','how','trust','own','faq'];
 function goto(id){const e=$(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
 document.querySelectorAll('a[href^="#"],[data-go]').forEach(a=>a.addEventListener('click',ev=>{
  const id=(a.dataset.go||a.getAttribute('href').slice(1))||'brief';ev.preventDefault();goto(id)}));
@@ -259,6 +274,7 @@ const setLane=l=>{scanLane=l;document.querySelectorAll('#lanepick .chip').forEac
  ['Remote junior jobs','jobs','remote junior Python developer open worldwide','Self-taught developer']]
  .forEach(([t,l,k,a])=>{const b=el('button','chip','▶ '+t);b.onclick=()=>{setLane(l);$('kw').value=k;$('about').value=a;runScan()};$('examples').append(b)});
 
+$('copy').onclick=async()=>{const t=$('cmds').textContent.replace(/Copy$/,'').trim();try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Select and copy'}setTimeout(()=>$('copy').textContent='Copy',1800)};
 /* rule lab */
 function lab(){const a=+$('fa').value,b=+$('fb').value;$('va').textContent=a;$('vb').textContent=b;
  const conf=Math.max(0,1-Math.abs(a-b)/100-($('fd').checked?.25:0)),fit=Math.round((a+b)/2);

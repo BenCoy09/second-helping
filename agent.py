@@ -31,6 +31,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from xml.sax.saxutils import escape as xml_escape
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -121,16 +122,26 @@ def call(base, path, body=None, method=None, headers=None, timeout=100):
 
 
 # --------------------------------------------------------------- finders ----
+BLOCKED_HOSTS = ("facebook.com", "instagram.com", "tiktok.com", "x.com", "twitter.com",
+                 "youtube.com", "youtu.be", "pinterest.com", "threads.net")
+
+
+def blocked(url):
+    """Social posts make poor opportunity listings: skip them."""
+    host = (urllib.parse.urlparse(url or "").hostname or "").lower()
+    return any(host == h or host.endswith("." + h) for h in BLOCKED_HOSTS)
+
+
 def find_tavily(query, n=6):
     base = env("TAVILY_URL")
-    body = {"query": query, "max_results": n, "search_depth": "basic"}
+    body = {"query": query, "max_results": n + 4, "search_depth": "basic"}
     try:
         res = call(base, "/search", {**body, "time_range": "month"})
     except RuntimeError:
         res = call(base, "/search", body)
     return [{"title": r.get("title", ""), "url": r.get("url", ""),
              "text": (r.get("content") or "")[:1200], "source": "tavily"}
-            for r in res.get("results", []) if is_http(r.get("url"))]
+            for r in res.get("results", []) if is_http(r.get("url")) and not blocked(r.get("url"))][:n]
 
 
 def find_apify(query, n=3):
@@ -389,6 +400,14 @@ def write_brief(results, stats, mem, secrets):
     (SITE / "index.html").write_text(
         "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
         f"<title>Second Helping</title><style>{CSS}</style>{''.join(parts)}<script>{JS}</script>")
+    items = "".join(
+        f"<item><title>{xml_escape(r['title'])}</title><link>{xml_escape(r['url'])}</link>"
+        f"<guid>{r['id']}</guid><description>{xml_escape(r['why'])}</description></item>"
+        for r in results if r["decision"] == "act" and is_http(r["url"]))
+    (SITE / "feed.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>'
+        "<title>Second Helping: worth your attention</title><link>https://github.com/BenCoy09/second-helping</link>"
+        f"<description>Only the finds both judges agreed on.</description>{items}</channel></rss>")
     (SITE / "brief.json").write_text(json.dumps(
         {"generated": now, "stats": stats,
          "items": [{k: r.get(k) for k in ("id", "title", "url", "lane", "fit", "advocate_fit", "skeptic_fit", "confidence", "decision", "why", "doubt", "deadline", "draft", "source")}
@@ -528,6 +547,8 @@ class Handler(SimpleHTTPRequestHandler):
         # the app lives in web/, the agent's latest results live in site/brief.json
         if urllib.parse.urlparse(path).path == "/brief.json":
             return str(SITE / "brief.json")
+        if urllib.parse.urlparse(path).path == "/feed.xml":
+            return str(SITE / "feed.xml")
         return super().translate_path(path)
 
     def log_message(self, *a):
