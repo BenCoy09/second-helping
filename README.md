@@ -15,7 +15,7 @@ Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/).
 
 > Most agents are judged on what they do. This one is judged on what it **doesn't** do.
 
-Every candidate is scored twice, by the same open model wearing two hats:
+Every candidate is scored twice, by the same model wearing two hats:
 
 | Judge | Mindset |
 |---|---|
@@ -39,7 +39,7 @@ flowchart LR
     A -- search --> T[Tavily connector]
     A -- deep read --> P[Apify connector]
     A -- remember / recall --> V[Pinecone connector]
-    A -- advocate + skeptic --> O[OpenRouter or Ollama connector]
+    A -- advocate + skeptic --> O[Gemini connector]
     G{{"Sprites connector gateway<br/>holds every credential"}}
     T --- G
     P --- G
@@ -52,7 +52,7 @@ flowchart LR
 | **Tavily** | Wide, fresh web search for candidates |
 | **Apify** | Deep-reads pages with the `rag-web-browser` Actor when a snippet isn't enough (optional, uses credits). The Sprites connector blocks the one-shot `run-sync` endpoint, so the agent starts a run, polls it and reads its dataset |
 | **Pinecone** | Semantic memory of your taste: embeddings, upsert, similarity query |
-| **OpenRouter** (or **Ollama Cloud**) | The judges and the first-draft writer, on free open models. `OPENROUTER_MODEL` takes a comma-separated list; if one is rate-limited, the next is tried |
+| **Gemini** (OpenRouter or Ollama Cloud also work) | The judges and the first-draft writer. `GEMINI_MODEL` takes a comma-separated list; if one is rate-limited, the next is tried, then OpenRouter if it is configured |
 
 ## Try it live
 
@@ -79,7 +79,7 @@ Most agents brag about what they did. This one is proud of what it *didn't* tell
 
 ```bash
 git clone https://github.com/BenCoy09/second-helping && cd second-helping
-cp .env.example .env     # paste your connector gateway URLs (Tavily, Apify, Pinecone + OpenRouter or Ollama) (Fly dashboard -> Sprites -> Connectors -> API Usage)
+cp .env.example .env     # paste your connector gateway URLs (Tavily, Apify, Pinecone + Gemini; OpenRouter or Ollama also work) (Fly dashboard -> Sprites -> Connectors -> API Usage)
 python3 agent.py init    # 4 questions -> profile.json
 python3 agent.py selftest
 python3 agent.py run --limit 3
@@ -98,7 +98,7 @@ Standard library only: nothing to `pip install`.
 | `feedback ID like\|skip` | Teach it from the terminal |
 | `audit` | Prove no API keys are on this machine |
 
-Tuning (in `.env`): `PREWARM` (1), `CONF_MIN` (default 0.75), `ACT_MIN` (70), `ATTENTION_MAX` (3), `APIFY_ON` (1), `OPENROUTER_MODEL`, `OLLAMA_MODEL`, `SCAN_PER_HOUR` (15), `SCAN_PER_IP` (3).
+Tuning (in `.env`): `PREWARM` (1), `CONF_MIN` (default 0.75), `ACT_MIN` (70), `ATTENTION_MAX` (3), `APIFY_ON` (1), `GEMINI_MODEL`, `OPENROUTER_MODEL`, `OLLAMA_MODEL`, `SCAN_PER_HOUR` (15), `SCAN_PER_IP` (3).
 
 ## Develop for free
 

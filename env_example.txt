@@ -1,0 +1,20 @@
+# Copy this file to .env on the Sprite and fill in the gateway URLs.
+# Find each one in the Fly dashboard: Sprites -> Connectors -> (connector) -> API Usage.
+# Use the base URL only (everything up to and including the long id, no /api/chat etc).
+# These are NOT API keys, but treat them as private anyway. Never commit .env.
+
+# Judge model: Gemini, OpenRouter (free models) or Ollama. GEMINI_URL wins if set, then OPENROUTER_URL.
+# GEMINI_URL=https://api.sprites.dev/v1/gateway/gemini/<id>
+# GEMINI_MODEL=gemini-3-flash-preview,gemini-3.1-flash-lite
+# OPENROUTER_URL=https://api.sprites.dev/v1/gateway/openrouter/<id>
+# OPENROUTER_MODEL=nvidia/nemotron-3-ultra-550b-a55b:free,nvidia/nemotron-3.5-lightning:free,baidu/ernie-5.5-flash-preview:free
+OLLAMA_URL=https://api.sprites.dev/v1/gateway/ollama/<id>
+TAVILY_URL=https://api.sprites.dev/v1/gateway/tavily/<id>
+APIFY_URL=https://api.sprites.dev/v1/gateway/apify/<id>
+PINECONE_URL=https://api.sprites.dev/v1/gateway/pinecone/<id>
+
+# Optional tuning
+# OLLAMA_MODEL=gpt-oss:120b
+# APIFY_ON=1        # set 0 to skip Apify and save credits
+# CONF_MIN=0.75     # below this confidence the agent stays quiet
+# ACT_MIN=70        # fit needed to interrupt you
