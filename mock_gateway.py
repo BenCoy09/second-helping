@@ -72,7 +72,7 @@ class H(BaseHTTPRequestHandler):
             if skeptic and h % 3 == 0:
                 fit = max(fit - 45, 5)  # force some disagreement so abstain triggers
             return self.send({"message": {"content": json.dumps(
-                {"fit": fit, "act_now": fit > 70, "why": "mock reasoning", "deadline": "2026-12-15"})}})
+                {"fit": fit, "act_now": fit > 70, "why": "mock reasoning", "deadline": "2099-12-31"})}})
         if p.endswith("/embed"):
             return self.send({"data": [{"values": fake_vec(i["text"])} for i in b["inputs"]]})
         if p.endswith("/indexes"):

@@ -85,7 +85,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fon
    <circle class="dot" cx="20" cy="22" r="8" fill="var(--acc)"/>
    <path class="st" d="M15 11c-2-2 2-3 0-5M21 11c-2-2 2-3 0-5M27 11c-2-2 2-3 0-5" fill="none" stroke="var(--grn)" stroke-width="1.8" stroke-linecap="round"/>
   </svg><b>Second Helping</b></a>
- <nav id="nav"><a href="#try">Try it live</a><a href="#brief">Latest brief</a><a href="#how">How it works</a><a href="#trust">Trust</a><a href="#own">Run your own</a><a href="#faq">FAQ</a></nav>
+ <nav id="nav"><a href="#try">Try it live</a><a href="#brief">Latest brief</a><a href="#how">How it works</a><a href="#connectors">Connectors</a><a href="#trust">Trust</a><a href="#own">Run your own</a><a href="#faq">FAQ</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -157,6 +157,18 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fon
  <p class="hint">Confidence = 1 − |advocate − skeptic| ÷ 100, minus 0.25 if they disagree on acting now. Below 0.75 the agent abstains. At or above it, a fit of 70+ means act, otherwise skip.</p>
 </section>
 
+<section id="connectors" class="room">
+ <div class="eyebrow">Connectors</div><h1>Four connectors, four jobs.</h1>
+ <p class="lead">Second Helping holds no API keys. Every outside service is a connector behind Fly's gateway, and each one has a single clear job.</p>
+ <div class="cols">
+  <div class="card"><div class="meta"><span class="tag">The judges</span><span class="tag">Full runs + live scans</span></div><h3>Gemini</h3><p class="hint">Runs both judges. The advocate argues for each find, the skeptic argues against it, and their disagreement becomes the confidence score.</p><p class="hint"><b data-calls="gemini">&ndash;</b> calls in the last run</p></div>
+  <div class="card"><div class="meta"><span class="tag">The scout</span><span class="tag">Full runs + live scans</span></div><h3>Tavily</h3><p class="hint">Live web search for fresh hackathons, scholarships and jobs. It decides what the judges get to read.</p><p class="hint"><b data-calls="tavily">&ndash;</b> calls in the last run</p></div>
+  <div class="card"><div class="meta"><span class="tag">The deep reader</span><span class="tag">Full runs only</span></div><h3>Apify</h3><p class="hint">A second finder that pulls full page text, not just search snippets. Optional, because it spends Apify credits.</p><p class="hint"><b data-calls="apify">&ndash;</b> calls in the last run</p></div>
+  <div class="card"><div class="meta"><span class="tag">The memory</span><span class="tag">Full runs only</span></div><h3>Pinecone</h3><p class="hint">Stores your likes and skips as taste memory, so the next run judges like you. Live scans skip it, because a visitor has no history here.</p><p class="hint"><b data-calls="pinecone">&ndash;</b> calls in the last run</p></div>
+ </div>
+ <p class="hint" style="margin-top:14px">Backup: if Gemini is rate-limited, the agent tries other Gemini models first, then OpenRouter.</p>
+</section>
+
 <section id="trust" class="room">
  <div class="eyebrow">Trust</div><h1>Small powers, on purpose.</h1>
  <p class="lead">An agent you can leave alone has to be safe to leave alone.</p>
@@ -192,7 +204,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
 
 /* single page: smooth scroll without touching the address bar */
-const rooms=['try','brief','how','trust','own','faq'];
+const rooms=['try','brief','how','connectors','trust','own','faq'];
 function goto(id){const e=$(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
 document.querySelectorAll('a[href^="#"],[data-go]').forEach(a=>a.addEventListener('click',ev=>{
  const id=(a.dataset.go||a.getAttribute('href').slice(1))||'brief';ev.preventDefault();goto(id)}));
@@ -234,6 +246,7 @@ function draw(){
  $('restsum').textContent='Skipped or over budget ('+rest.length+')';$('rest').replaceChildren(...rest.map(i=>card(i,'')))}
 fetch('brief.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
  items=d.items||[];const s=d.stats||{};
+ document.querySelectorAll('[data-calls]').forEach(n=>{const v=(d.calls||{})[n.dataset.calls];n.textContent=v==null?'\u2013':v});
  const q=items.filter(i=>i.decision==='abstain'||i.decision==='later').length;
  [[s.scanned??items.length,'scanned'],[items.filter(i=>i.decision==='act').length,'need you'],[q,'kept quiet'],[s.skipped??0,'skipped']]
   .forEach(([n,l])=>{const t=el('div','stat');t.append(el('b',null,n),el('span',null,l));$('stats').append(t)});
