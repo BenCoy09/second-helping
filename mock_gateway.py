@@ -38,6 +38,11 @@ class H(BaseHTTPRequestHandler):
         p = self.path
         if p.endswith("/api/tags"):
             return self.send({"models": [{"name": "gpt-oss:120b"}]})
+        if "/v2/actor-runs/" in p:
+            return self.send({"data": {"status": "SUCCEEDED"}})
+        if "/v2/datasets/" in p and "/items" in p:
+            return self.send([{"metadata": {"url": "https://apify.example/deep", "title": "Deep read result"},
+                               "markdown": "A scholarship for developers. Closes soon."}])
         if p.endswith("/v2/actors?limit=1"):
             return self.send({"data": {"items": [{"name": "x"}]}})
         if p.endswith("/indexes"):
@@ -53,10 +58,10 @@ class H(BaseHTTPRequestHandler):
             return self.send({"results": [
                 {"title": f"Hackathon {i}: {q[:30]}", "url": f"https://example.com/{abs(hash(q)) % 999}/{i}",
                  "content": f"Open call number {i}. Prize pool. Deadline Dec {10 + i}."} for i in range(4)]})
-        if "run-sync-get-dataset-items" in p:
-            return self.send([{"metadata": {"url": f"https://apify.example/{abs(hash(b['query'])) % 999}",
-                                            "title": "Deep read result"},
-                               "markdown": "A scholarship for developers. Closes soon."}])
+        if "run-sync" in p:  # the real Sprites Apify connector refuses this endpoint
+            return self.send({"error": "endpoint is not supported by the Apify connector"}, 403)
+        if "/v2/actors/" in p and p.endswith("/runs"):
+            return self.send({"data": {"id": "run1", "defaultDatasetId": "ds1", "status": "READY"}}, 201)
         if p.endswith("/api/chat"):
             text = " ".join(m["content"] for m in b["messages"])
             if "first-draft" in text:

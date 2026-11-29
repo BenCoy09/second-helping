@@ -50,7 +50,7 @@ flowchart LR
 | Connector | Why it's here |
 |---|---|
 | **Tavily** | Wide, fresh web search for candidates |
-| **Apify** | Deep-reads pages with an Actor when a snippet isn't enough (optional, uses credits) |
+| **Apify** | Deep-reads pages with the `rag-web-browser` Actor when a snippet isn't enough (optional, uses credits). The Sprites connector blocks the one-shot `run-sync` endpoint, so the agent starts a run, polls it and reads its dataset |
 | **Pinecone** | Semantic memory of your taste: embeddings, upsert, similarity query |
 | **OpenRouter** (or **Ollama Cloud**) | The judges and the first-draft writer, on free open models. `OPENROUTER_MODEL` takes a comma-separated list; if one is rate-limited, the next is tried |
 

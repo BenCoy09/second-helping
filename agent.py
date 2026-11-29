@@ -145,15 +145,31 @@ def find_tavily(query, n=6):
 
 
 def find_apify(query, n=3):
-    """Deep-reads the web via an Apify Actor. Costs Apify credits, so optional."""
+    """Deep-reads the web with an Apify Actor. Costs Apify credits, so optional.
+    The Sprites Apify connector blocks the one-shot run-sync endpoint, so this uses
+    the three calls it does allow: start a run, poll it, read its dataset."""
     base = env("APIFY_URL")
-    path = "/v2/acts/apify~rag-web-browser/run-sync-get-dataset-items?timeout=90"
-    items = call(base, path, {"query": query, "maxResults": n}, timeout=110)
+    actor = "apify~rag-web-browser"
+    run = call(base, f"/v2/actors/{actor}/runs", {"query": query, "maxResults": n}, timeout=60).get("data", {})
+    run_id, dataset = run.get("id"), run.get("defaultDatasetId")
+    if not run_id or not dataset:
+        raise RuntimeError("apify did not return a run id")
+    give_up = time.time() + 110
+    while True:
+        status = call(base, f"/v2/actor-runs/{run_id}").get("data", {}).get("status")
+        if status == "SUCCEEDED":
+            break
+        if status in ("FAILED", "ABORTED", "TIMED-OUT"):
+            raise RuntimeError(f"apify run {status.lower()}")
+        if time.time() > give_up:
+            raise RuntimeError("apify run took too long")
+        time.sleep(3)
+    items = call(base, f"/v2/datasets/{dataset}/items?clean=true", timeout=60)
     out = []
     for it in items if isinstance(items, list) else []:
         meta = it.get("metadata") or {}
         url = meta.get("url") or it.get("url") or ""
-        if is_http(url):
+        if is_http(url) and not blocked(url):
             text = it.get("markdown") or it.get("text") or ""
             out.append({"title": meta.get("title") or url, "url": url,
                         "text": text[:1200], "source": "apify"})
