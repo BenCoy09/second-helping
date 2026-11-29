@@ -39,7 +39,7 @@ flowchart LR
     A -- search --> T[Tavily connector]
     A -- deep read --> P[Apify connector]
     A -- remember / recall --> V[Pinecone connector]
-    A -- advocate + skeptic --> O[Gemini connector]
+    A -- advocate + skeptic --> O[Google Gemini connector]
     G{{"Sprites connector gateway<br/>holds every credential"}}
     T --- G
     P --- G
@@ -52,7 +52,7 @@ flowchart LR
 | **Tavily** | Wide, fresh web search for candidates |
 | **Apify** | Deep-reads pages with the `rag-web-browser` Actor when a snippet isn't enough (optional, uses credits). The Sprites connector blocks the one-shot `run-sync` endpoint, so the agent starts a run, polls it and reads its dataset |
 | **Pinecone** | Semantic memory of your taste: embeddings, upsert, similarity query |
-| **Gemini** (OpenRouter or Ollama Cloud also work) | The judges and the first-draft writer. `GEMINI_MODEL` takes a comma-separated list; if one is rate-limited, the next is tried, then OpenRouter if it is configured |
+| **Google Gemini** (OpenRouter or Ollama Cloud also work) | The judges and the first-draft writer, via native `generateContent`. `GEMINI_MODEL` takes a comma-separated list; if one is rate-limited, the next is tried |
 
 ## Try it live
 
@@ -79,7 +79,7 @@ Most agents brag about what they did. This one is proud of what it *didn't* tell
 
 ```bash
 git clone https://github.com/BenCoy09/second-helping && cd second-helping
-cp .env.example .env     # paste your connector gateway URLs (Tavily, Apify, Pinecone + Gemini; OpenRouter or Ollama also work) (Fly dashboard -> Sprites -> Connectors -> API Usage)
+cp .env.example .env     # paste your connector gateway URLs (Tavily, Apify, Pinecone + Gemini) (Fly dashboard -> Sprites -> Connectors -> API Usage)
 python3 agent.py init    # 4 questions -> profile.json
 python3 agent.py selftest
 python3 agent.py run --limit 3

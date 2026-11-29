@@ -608,7 +608,7 @@ def cmd_selftest(_):
         check("gemini  ", lambda: f"{len(call(env('GEMINI_URL'), '/v1beta/models').get('models', []))} models")
     if env("OPENROUTER_URL"):
         check("openrouter", lambda: f"{len(call(env('OPENROUTER_URL'), '/v1/models').get('data', []))} models")
-    else:
+    elif not env("GEMINI_URL"):
         check("ollama  ", lambda: f"{len(call(env('OLLAMA_URL'), '/api/tags').get('models', []))} models")
     check("tavily  ", lambda: f"{len(find_tavily('hackathon', 1))} result (costs 1 credit)")
     check("apify   ", lambda: f"{len(call(env('APIFY_URL'), '/v2/actors?limit=1').get('data', {}).get('items', []))} actor listed")

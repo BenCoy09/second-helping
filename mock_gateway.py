@@ -36,6 +36,9 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         p = self.path
+        if p.endswith("/v1beta/models"):
+            return self.send({"models": [{"name": "models/gemini-mock",
+                              "supportedGenerationMethods": ["generateContent"]}]})
         if p.endswith("/api/tags"):
             return self.send({"models": [{"name": "gpt-oss:120b"}]})
         if "/v2/actor-runs/" in p:
@@ -62,6 +65,19 @@ class H(BaseHTTPRequestHandler):
             return self.send({"error": "endpoint is not supported by the Apify connector"}, 403)
         if "/v2/actors/" in p and p.endswith("/runs"):
             return self.send({"data": {"id": "run1", "defaultDatasetId": "ds1", "status": "READY"}}, 201)
+        if ":generateContent" in p:
+            parts = [x["text"] for x in b.get("systemInstruction", {}).get("parts", [])]
+            parts += [x["text"] for c in b["contents"] for x in c["parts"]]
+            text = " ".join(parts)
+            if "first-draft" in text:
+                out = {"draft": "Hello, I would love to apply."}
+            else:
+                h = int(hashlib.sha256(text.encode()).hexdigest(), 16)
+                fit = 40 + h % 55
+                if "skeptic" in text and h % 3 == 0:
+                    fit = max(fit - 45, 5)
+                out = {"fit": fit, "act_now": fit > 70, "why": "mock gemini", "deadline": "2099-12-31"}
+            return self.send({"candidates": [{"content": {"parts": [{"text": json.dumps(out)}]}}]})
         if p.endswith("/api/chat"):
             text = " ".join(m["content"] for m in b["messages"])
             if "first-draft" in text:

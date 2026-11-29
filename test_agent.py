@@ -37,7 +37,26 @@ class AgentTests(unittest.TestCase):
         if agent.STATE_FILE.exists():
             agent.STATE_FILE.unlink()
 
+    def test_gemini_native_call(self):
+        port = self.srv.server_address[1]
+        os.environ["GEMINI_URL"] = f"http://127.0.0.1:{port}/gemini"
+        os.environ["GEMINI_MODEL"] = "gemini-mock"
+        try:
+            out = agent.parse_json(agent.ollama([
+                {"role": "system", "content": "You are a skeptic."},
+                {"role": "user", "content": "rate this"}]))
+            self.assertIn("fit", out)
+            self.assertEqual(agent.COUNTS["gemini"] >= 1, True)
+        finally:
+            os.environ.pop("GEMINI_URL"); os.environ.pop("GEMINI_MODEL")
+
     # ---- pure logic
+    def test_expired_deadline_forces_skip(self):
+        self.assertTrue(agent.expired("2020-01-05"))
+        self.assertFalse(agent.expired("2099-12-31"))
+        self.assertFalse(agent.expired(None))
+        self.assertEqual(agent.decide({"fit": 95, "confidence": 1.0, "deadline": "2020-01-05"}), "skip")
+
     def test_parse_json_handles_code_fences(self):
         self.assertEqual(agent.parse_json('```json\n{"fit": 5}\n```'), {"fit": 5})
 
