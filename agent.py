@@ -37,10 +37,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 STATE_FILE = HERE / "state.json"
 SITE = HERE / "site"
+WEB = HERE / "web"
 INDEX_NAME = "second-helping"
 EMBED_MODEL = "multilingual-e5-large"  # 1024 dims
 CONNECTORS = ("OLLAMA", "TAVILY", "APIFY", "PINECONE")
 COUNTS = {c.lower(): 0 for c in CONNECTORS}
+COUNTS["openrouter"] = 0
 
 
 # ---------------------------------------------------------------- config ----
@@ -90,6 +92,8 @@ def call(base, path, body=None, method=None, headers=None, timeout=100):
     if not base:
         raise RuntimeError("gateway URL not set (see .env.example)")
     label = next((c.lower() for c in CONNECTORS if base == env(c + "_URL")), None)
+    if label is None and base and base == env("OPENROUTER_URL"):
+        label = "openrouter"
     data = json.dumps(body).encode() if body is not None else None
     last = None
     for attempt in (1, 2):
@@ -214,6 +218,28 @@ class Memory:
 
 # ---------------------------------------------------------------- judge -----
 def ollama(messages, temperature=0.2):
+    """The judge's model call. Uses OpenRouter if OPENROUTER_URL is set,
+    otherwise Ollama. (Name kept so the tests still work.)"""
+    if env("OPENROUTER_URL"):
+        # OPENROUTER_MODEL can hold several models separated by commas.
+        # If one is busy (429) or fails, the next one is tried. Two passes.
+        models = [m.strip() for m in (env("OPENROUTER_MODEL") or "").split(",") if m.strip()]
+        if not models:
+            raise RuntimeError("OPENROUTER_MODEL is not set in .env")
+        last = None
+        for model in models * 2:
+            try:
+                res = call(env("OPENROUTER_URL"), "/v1/chat/completions", {
+                    "model": model, "messages": messages,
+                    "temperature": temperature})
+                text = res["choices"][0]["message"]["content"]
+                if text:
+                    return text
+                last = RuntimeError(f"{model} returned an empty answer")
+            except (RuntimeError, KeyError, IndexError) as e:
+                last = e
+            time.sleep(2)
+        raise RuntimeError(f"all OpenRouter models failed: {last}")
     model = env("OLLAMA_MODEL", "gpt-oss:120b")
     res = call(env("OLLAMA_URL"), "/api/chat", {
         "model": model, "messages": messages, "stream": False,
@@ -258,6 +284,7 @@ def judge(profile, opp, similar):
     if bool(a.get("act_now")) != bool(b.get("act_now")):
         confidence -= 0.25
     return {"fit": round((fa + fb) / 2), "confidence": round(max(confidence, 0), 2),
+            "advocate_fit": fa, "skeptic_fit": fb,
             "why": str(a.get("why", "")), "doubt": str(b.get("why", "")),
             "deadline": a.get("deadline") or b.get("deadline")}
 
@@ -364,7 +391,7 @@ def write_brief(results, stats, mem, secrets):
         f"<title>Second Helping</title><style>{CSS}</style>{''.join(parts)}<script>{JS}</script>")
     (SITE / "brief.json").write_text(json.dumps(
         {"generated": now, "stats": stats,
-         "items": [{k: r[k] for k in ("id", "title", "url", "lane", "fit", "confidence", "decision", "why", "doubt")}
+         "items": [{k: r.get(k) for k in ("id", "title", "url", "lane", "fit", "advocate_fit", "skeptic_fit", "confidence", "decision", "why", "doubt", "deadline", "draft", "source")}
                    for r in results]}, indent=2))
 
 
@@ -480,7 +507,10 @@ def cmd_selftest(_):
             print(f"PASS  {name}: {fn()}")
         except Exception as e:  # noqa: BLE001
             print(f"FAIL  {name}: {e}")
-    check("ollama  ", lambda: f"{len(call(env('OLLAMA_URL'), '/api/tags').get('models', []))} models")
+    if env("OPENROUTER_URL"):
+        check("openrouter", lambda: f"{len(call(env('OPENROUTER_URL'), '/v1/models').get('data', []))} models")
+    else:
+        check("ollama  ", lambda: f"{len(call(env('OLLAMA_URL'), '/api/tags').get('models', []))} models")
     check("tavily  ", lambda: f"{len(find_tavily('hackathon', 1))} result (costs 1 credit)")
     check("apify   ", lambda: f"{len(call(env('APIFY_URL'), '/v2/actors?limit=1').get('data', {}).get('items', []))} actor listed")
     check("pinecone", lambda: f"{len(call(env('PINECONE_URL'), '/indexes').get('indexes', []))} indexes")
@@ -492,7 +522,13 @@ class Handler(SimpleHTTPRequestHandler):
     lock = threading.Lock()
 
     def __init__(self, *a, **k):
-        super().__init__(*a, directory=str(SITE), **k)
+        super().__init__(*a, directory=str(WEB), **k)
+
+    def translate_path(self, path):
+        # the app lives in web/, the agent's latest results live in site/brief.json
+        if urllib.parse.urlparse(path).path == "/brief.json":
+            return str(SITE / "brief.json")
+        return super().translate_path(path)
 
     def log_message(self, *a):
         pass
@@ -503,8 +539,17 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(msg.encode())
 
+    def do_GET(self):
+        if urllib.parse.urlparse(self.path).path.endswith("/scan"):
+            import live
+            return live.handle_get(self, sys.modules[__name__])
+        super().do_GET()
+
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
+        if u.path.endswith("/scan"):
+            import live
+            return live.handle_post(self, sys.modules[__name__])
         if not u.path.endswith("/feedback"):
             return self._reply(404, "not found")
         q = urllib.parse.parse_qs(u.query)
@@ -528,6 +573,9 @@ class Handler(SimpleHTTPRequestHandler):
 def cmd_serve(_):
     SITE.mkdir(exist_ok=True)
     print("serving the brief on port 8080")
+    if env("PREWARM", "1") == "1":
+        import live
+        threading.Thread(target=live.prewarm, args=(sys.modules[__name__],), daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
 
 

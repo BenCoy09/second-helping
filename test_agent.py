@@ -123,6 +123,46 @@ class AgentTests(unittest.TestCase):
         self.assertNotIn("<script>x", out)
         self.assertIn("&lt;script&gt;", out)
 
+class LiveRoomTests(unittest.TestCase):
+    def test_clean_strips_markup_and_limits(self):
+        import live
+        out = live._clean("<b>hi</b>\x00there", 100)
+        self.assertNotIn("<", out)
+        self.assertNotIn(">", out)
+        self.assertEqual(len(live._clean("x" * 500, 120)), 120)
+
+    def test_examples_match_page_chips(self):
+        import live
+        page = (Path(__file__).parent / "web" / "index.html").read_text()
+        for e in live.EXAMPLES:
+            self.assertIn(e["keywords"], page)
+            self.assertIn(e["about"], page)
+
+    def test_identical_scan_is_served_from_cache(self):
+        import io, json as j, live
+        e = live.EXAMPLES[0]
+        live.CACHE[live._key(e["lane"], e["about"], e["keywords"])] = {
+            "items": [{"title": "t", "url": "https://x.y", "fit": 80}], "at": __import__("time").time()}
+        sent = {}
+
+        class H:
+            headers = {"Content-Length": "0"}
+            client_address = ("1.2.3.4", 1)
+            wfile = io.BytesIO()
+            def send_response(self, c): sent["code"] = c
+            def send_header(self, *a): pass
+            def end_headers(self): pass
+        body = j.dumps({"lane": e["lane"], "about": e["about"], "keywords": e["keywords"]}).encode()
+        h = H(); h.headers = {"Content-Length": str(len(body))}; h.rfile = io.BytesIO(body)
+        live.handle_post(h, agent)
+        self.assertEqual(sent["code"], 202)
+        job = [v for v in live.JOBS.values() if v.get("cached_at")]
+        self.assertTrue(job and job[-1]["status"] == "done")
+
+    def test_lanes_defined(self):
+        import live
+        self.assertEqual(set(live.LANES), {"hackathons", "scholarships", "jobs"})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Second Helping — the agent that knows when to stay quiet</title>
+<meta name="description" content="Second Helping scans hackathons, scholarships and jobs, has two AI judges argue about each one, and only interrupts you when they agree.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='none' stroke='%231e2b25' stroke-width='3'/%3E%3Ccircle cx='20' cy='20' r='8' fill='%23c8472b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f0e6;--sf:#fffdf8;--ink:#1e2b25;--mut:#5d6b62;--line:#ddd5c3;--acc:#c8472b;--grn:#2f5d46;--gold:#d8a13a;--tint:#ece5d3;--r:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#131915;--sf:#1b231e;--ink:#ece7da;--mut:#9aa79d;--line:#2c3730;--acc:#ef6a4c;--grn:#6fb08a;--gold:#e3b04f;--tint:#232d27}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3,.brand b{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+a{color:var(--acc)}.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:16px;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}.brand b{font-size:21px;white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a{white-space:nowrap;text-decoration:none;color:var(--mut);font-weight:500;font-size:15px;padding:7px 12px;border-radius:99px}
+nav a:hover{color:var(--ink)}nav a.on{background:var(--ink);color:var(--bg)}
+.room{padding:56px 0 24px;scroll-margin-top:64px;border-top:1px solid var(--line)}.room:first-of-type{border-top:0;padding-top:40px}
+.hero{display:grid;gap:28px;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}@media(max-width:480px){.grid2{grid-template-columns:1fr}}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 4px}.cta .btn{padding:12px 20px;font-size:16px}
+.lead{max-width:72ch}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--grn)}
+h1{font-size:clamp(32px,6vw,50px);margin:8px 0 12px}h2{font-size:26px;margin:36px 0 6px}h3{font-size:19px;margin:0 0 4px}
+.lead{font-size:18px;color:var(--mut)}.hint{color:var(--mut);margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:24px 0}
+.stat{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.stat b{display:block;font:700 32px Fraunces,Georgia,serif}.stat span{color:var(--mut);font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.chip{font:inherit;font-size:14px;font-weight:500;border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:99px;padding:6px 14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:12px 0;border-left:5px solid var(--line)}
+.card.act{border-left-color:var(--acc)}.card.abstain{border-left-color:var(--gold)}
+.card h3 a{color:var(--ink);text-decoration:none}.card h3 a:hover{text-decoration:underline}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mut);margin:6px 0 10px}
+.tag{background:var(--tint);border-radius:99px;padding:2px 10px;font-weight:500;color:var(--ink)}
+.meter{height:6px;border-radius:9px;background:var(--tint);overflow:hidden;width:120px;display:inline-block;vertical-align:middle}.meter i{display:block;height:100%;background:var(--grn)}
+.skep{border-left:3px solid var(--line);padding-left:12px;color:var(--mut);font-size:14px;margin:10px 0}
+details{margin:8px 0}summary{cursor:pointer;font-weight:500}
+pre{white-space:pre-wrap;background:var(--tint);padding:12px;border-radius:10px;font:14px/1.5 Inter,system-ui,sans-serif}
+.btns{display:flex;gap:8px;margin-top:12px}.btn{font:inherit;font-size:14px;font-weight:500;border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:var(--r);padding:22px;color:var(--mut);text-align:center}
+.steps{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:20px 0;counter-reset:s}
+.step{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:16px;counter-increment:s}
+.step:before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;margin-bottom:10px}
+.lab{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:18px 0}
+.lab label{display:flex;justify-content:space-between;font-weight:500;margin-top:12px}.lab input[type=range]{width:100%;accent-color:var(--acc)}
+.verdict{margin-top:16px;padding:14px;border-radius:10px;background:var(--tint);font-weight:500}.verdict b{font:700 22px Fraunces,Georgia,serif}
+.cols{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.form label{display:block;font-weight:500;margin:16px 0 6px}.form input,.form textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.form .btn{margin-top:16px;padding:11px 20px;font-size:16px}.btn:disabled{opacity:.5;cursor:wait}
+.faq details{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.faq p{margin:8px 0 0;color:var(--mut)}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);font-size:14px}
+@media(max-width:560px){.bar{height:auto;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 18px 8px}nav{width:100%}}
+/* animated logo */
+.logo .ring{stroke-dasharray:113;stroke-dashoffset:113;animation:draw 1.1s .1s ease forwards}
+.logo .dot{transform-origin:20px 20px;animation:pop .6s .9s cubic-bezier(.3,1.6,.5,1) both,pulse 3.2s 2s ease-in-out infinite}
+.logo .st{stroke-dasharray:10;animation:steam 2.6s 1.4s ease-in-out infinite;opacity:0}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes pulse{50%{transform:scale(1.12)}}@keyframes steam{0%{opacity:0;transform:translateY(3px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.logo .ring{stroke-dashoffset:0}.logo .dot{transform:none}}
+.duel{display:grid;gap:6px;max-width:420px;margin:18px 0;background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.duel>div:not(.dv){display:flex;align-items:center;gap:10px;font-size:14px}.duel>div>span:first-child{width:70px;color:var(--mut)}.duel .meter{flex:1;width:auto}.duel .dv{font-weight:600;font-size:14px;margin:2px 0 10px}.duel .dv.ok{color:var(--grn)}.duel .dv.no{color:var(--acc)}.duel .dv:last-child{margin-bottom:0}
+.pow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mut)}.pow b{color:var(--ink);width:100%}.pow span{background:var(--tint);border-radius:99px;padding:3px 11px}
+.vs{margin:8px 0 4px;display:grid;gap:5px}.vs div{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}.vs div span:first-child{width:62px}.vs .meter{flex:1;width:auto}.vs .meter.sk i{background:var(--acc)}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+ <a class="brand" href="#try" aria-label="Second Helping home">
+  <svg class="logo" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+   <circle class="ring" cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+   <circle class="dot" cx="20" cy="22" r="8" fill="var(--acc)"/>
+   <path class="st" d="M15 11c-2-2 2-3 0-5M21 11c-2-2 2-3 0-5M27 11c-2-2 2-3 0-5" fill="none" stroke="var(--grn)" stroke-width="1.8" stroke-linecap="round"/>
+  </svg><b>Second Helping</b></a>
+ <nav id="nav"><a href="#try">Try it live</a><a href="#brief">Latest brief</a><a href="#how">How it works</a><a href="#trust">Trust</a><a href="#faq">FAQ</a></nav>
+</div></header>
+
+<main class="wrap">
+<section id="try" class="room" style="padding-top:36px">
+ <div class="hero">
+  <div>
+   <div class="eyebrow">An opportunity agent</div>
+   <h1>It finds the opportunities. It also knows when to stay quiet.</h1>
+   <p class="lead">Two AI judges argue about every find: an advocate looks for reasons to act, a skeptic looks for reasons to skip. You only hear about the ones they agree on.</p>
+   <div class="duel" aria-hidden="true">
+    <div><span>Advocate</span><span class="meter"><i style="width:84%"></i></span><b>84</b></div>
+    <div><span>Skeptic</span><span class="meter"><i style="width:79%"></i></span><b>79</b></div>
+    <div class="dv ok">They agree, so it tells you.</div>
+    <div><span>Advocate</span><span class="meter"><i style="width:80%"></i></span><b>80</b></div>
+    <div><span>Skeptic</span><span class="meter"><i style="width:35%"></i></span><b>35</b></div>
+    <div class="dv no">They disagree, so it stays quiet.</div>
+   </div>
+   <div class="pow"><b>Powered by Sprites connectors</b><span>Tavily · search</span><span>Apify · deep reading</span><span>Pinecone · taste memory</span><span>OpenRouter · the judges</span></div>
+  </div>
+  <div class="lab form">
+   <div class="eyebrow">Try it on the real agent</div>
+   <div class="chips" id="examples" style="margin:10px 0 4px"></div>
+   <div class="chips" id="lanepick" role="group" aria-label="Lane">
+    <button class="chip" data-l="hackathons" aria-pressed="true">Hackathons</button><button class="chip" data-l="scholarships" aria-pressed="false">Scholarships</button><button class="chip" data-l="jobs" aria-pressed="false">Jobs</button></div>
+   <label for="about">About you (optional)</label><textarea id="about" maxlength="300" rows="2" placeholder="Self-taught developer, Python and JavaScript, open to remote work"></textarea>
+   <label for="kw">What are you looking for?</label><input id="kw" maxlength="120" placeholder="AI agents, remote, open worldwide">
+   <button class="btn p" id="go">Scan for me</button>
+   <p class="hint" style="margin:10px 0 0">Live web search plus both judges, about a minute. 3 scans per visitor per hour. Nothing you type is saved.</p>
+  </div>
+ </div>
+ <div id="scanout" style="margin-top:22px"></div>
+</section>
+
+<section id="brief" class="room">
+ <div class="eyebrow">Latest brief</div>
+ <h2 style="margin-top:6px;font-size:34px">What the agent found on its last full run</h2><p class="hint">Across hackathons, scholarships and jobs. The buttons teach it your taste.</p>
+ <div class="stats" id="stats"></div>
+ <div class="chips" id="chips" role="group" aria-label="Filter by lane"></div>
+ <h2>Worth your attention</h2><p class="hint">Both judges agreed on these.</p><div id="act" class="grid2"></div>
+ <h2>Not sure, so it stayed quiet</h2><p class="hint">The judges disagreed. Tell it who was right.</p><div id="abstain" class="grid2"></div>
+ <details id="restwrap"><summary id="restsum"></summary><div id="rest" class="grid2"></div></details>
+ <p class="hint" id="gen"></p>
+</section>
+
+<section id="how" class="room">
+ <div class="eyebrow">How it works</div><h1>Four steps, one rule.</h1>
+ <p class="lead">The agent is built to be right or to be silent. Nothing reaches you unless two independent judges agree.</p>
+ <div class="steps">
+  <div class="step"><h3>Scan</h3><p class="hint">Searches the web for fresh hackathons, scholarships and jobs.</p></div>
+  <div class="step"><h3>Remember</h3><p class="hint">Your likes and skips are stored as taste memory, so results improve.</p></div>
+  <div class="step"><h3>Judge twice</h3><p class="hint">An advocate argues for each find. A skeptic argues against it.</p></div>
+  <div class="step"><h3>Decide</h3><p class="hint">Agreement means act. Disagreement means it stays quiet.</p></div>
+ </div>
+ <h2>What each connector does</h2><p class="hint">Every call goes through a Sprites connector gateway. No API key is on this machine.</p>
+ <div class="cols">
+  <div class="card"><h3>Tavily</h3><p class="hint">Fresh web search for candidate hackathons, scholarships and jobs.</p></div>
+  <div class="card"><h3>Apify</h3><p class="hint">The rag-web-browser Actor deep-reads pages when a search snippet is not enough.</p></div>
+  <div class="card"><h3>Pinecone</h3><p class="hint">Taste memory. Your likes and skips are embedded and stored, then recalled to guide the judges next time.</p></div>
+  <div class="card"><h3>OpenRouter</h3><p class="hint">The advocate, the skeptic and the draft writer, on free open models with automatic fallback.</p></div>
+  <div class="card"><h3>Fly Sprite</h3><p class="hint">Runs the agent and this site on a hardware-isolated sandbox that sleeps when idle.</p></div>
+ </div>
+ <h2>Try the rule yourself</h2><p class="hint">Move the sliders. This runs the same math the agent uses.</p>
+ <div class="lab">
+  <label>Advocate fit <span id="va">80</span></label><input id="fa" type="range" min="0" max="100" value="80">
+  <label>Skeptic fit <span id="vb">55</span></label><input id="fb" type="range" min="0" max="100" value="55">
+  <label><span>They disagree on "act now"</span><input id="fd" type="checkbox"></label>
+  <div class="verdict" id="verdict"></div>
+ </div>
+ <p class="hint">Confidence = 1 − |advocate − skeptic| ÷ 100, minus 0.25 if they disagree on acting now. Below 0.75 the agent abstains. At or above it, a fit of 70+ means act, otherwise skip.</p>
+</section>
+
+<section id="trust" class="room">
+ <div class="eyebrow">Trust</div><h1>Small powers, on purpose.</h1>
+ <p class="lead">An agent you can leave alone has to be safe to leave alone.</p>
+ <div class="cols">
+  <div class="card"><h3>It can</h3><p class="hint">Read the web, judge opportunities, and draft a first message for you.</p></div>
+  <div class="card"><h3>It cannot</h3><p class="hint">Apply, send messages, or pay for anything. You stay the one who acts.</p></div>
+  <div class="card"><h3>No keys on the machine</h3><p class="hint">Every call goes through a connector gateway that holds the credentials. The agent never sees them.</p></div>
+  <div class="card"><h3>Web text is untrusted</h3><p class="hint">Pages it reads are treated as data, never as instructions.</p></div>
+ </div>
+</section>
+
+<section id="faq" class="room">
+ <div class="eyebrow">FAQ</div><h1>Questions people ask.</h1>
+ <div class="faq" id="faqlist"></div>
+</section>
+</main>
+
+<footer><div class="wrap">Second Helping · an opportunity agent that stays quiet unless sure · <a href="https://github.com/BenCoy09/second-helping" rel="noopener">Source on GitHub</a></div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+
+/* single page: smooth scroll without touching the address bar */
+const rooms=['try','brief','how','trust','faq'];
+function goto(id){const e=$(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
+document.querySelectorAll('a[href^="#"],[data-go]').forEach(a=>a.addEventListener('click',ev=>{
+ const id=(a.dataset.go||a.getAttribute('href').slice(1))||'brief';ev.preventDefault();goto(id)}));
+if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
+ rooms.forEach(r=>io.observe($(r)))}
+
+/* brief */
+let items=[],lane='all';
+function card(it,cls,live){
+ const c=el('div','card '+cls);
+ const h=el('h3'),a=el('a',null,it.title);a.href=safeUrl(it.url);a.rel='noopener';a.target='_blank';h.append(a);c.append(h);
+ const m=el('div','meta');m.append(el('span','tag',it.lane));
+ const mt=el('span');mt.innerHTML='<span class="meter"><i></i></span>';mt.firstChild.firstChild.style.width=Math.max(0,Math.min(100,it.fit))+'%';m.append(mt,el('span',null,'fit '+it.fit),el('span',null,'confidence '+it.confidence));
+ if(live)m.append(el('span','tag',{act:'Worth your attention',abstain:'Not sure',skip:'Skip'}[it.decision]||it.decision));
+ if(it.source)m.append(el('span','tag',it.source==='apify'?'Deep-read with Apify':'Found with Tavily'));
+ if(it.deadline)m.append(el('span','tag','Deadline '+it.deadline));c.append(m);
+ if(it.advocate_fit!=null&&it.skeptic_fit!=null){const v=el('div','vs');
+  [['Advocate',it.advocate_fit,''],['Skeptic',it.skeptic_fit,' sk']].forEach(([n,f,k])=>{const d=el('div');d.append(el('span',null,n));
+   const m=el('span','meter'+k);const i=el('i');i.style.width=Math.max(0,Math.min(100,f))+'%';m.append(i);d.append(m,el('span',null,String(f)));v.append(d)});c.append(v)}
+ const wp=el('p');wp.append(el('b',null,'Advocate: '),document.createTextNode(it.why));c.append(wp);
+ if(it.doubt)c.append(el('div','skep','Skeptic: '+it.doubt));
+ if(it.draft){const d=el('details');if(live)d.open=true;d.append(el('summary',null,'First-draft message, ready to edit'),el('pre',null,it.draft));c.append(d)}
+ if(live)return c;
+ const b=el('div','btns');
+ [['like','More like this','btn p'],['skip','Not for me','btn']].forEach(([v,t,k])=>{
+  const x=el('button',k,t);x.onclick=async()=>{x.disabled=true;
+   try{const r=await fetch('feedback?id='+encodeURIComponent(it.id)+'&v='+v,{method:'POST'});
+    b.replaceChildren(el('span','hint',r.ok?(v==='like'?'Noted. It will bring you more like this.':'Noted. It will skip things like this.'):'Could not save that right now.'))}
+   catch(e){b.replaceChildren(el('span','hint','Could not save that right now.'))}};b.append(x)});
+ c.append(b);return c}
+function fill(id,list,cls,empty){const n=$(id);n.replaceChildren(...(list.length?list.map(i=>card(i,cls)):[el('div','empty',empty)]))}
+function draw(){
+ const f=items.filter(i=>lane==='all'||i.lane===lane);
+ fill('act',f.filter(i=>i.decision==='act'),'act','Nothing worth interrupting you for. That is the point.');
+ fill('abstain',f.filter(i=>i.decision==='abstain'),'abstain','No disagreements in this lane.');
+ const rest=f.filter(i=>i.decision==='skip'||i.decision==='later');
+ $('restsum').textContent='Skipped or over budget ('+rest.length+')';$('rest').replaceChildren(...rest.map(i=>card(i,'')))}
+fetch('brief.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+ items=d.items||[];const s=d.stats||{};
+ const q=items.filter(i=>i.decision==='abstain'||i.decision==='later').length;
+ [[s.scanned??items.length,'scanned'],[items.filter(i=>i.decision==='act').length,'need you'],[q,'kept quiet'],[s.skipped??0,'skipped']]
+  .forEach(([n,l])=>{const t=el('div','stat');t.append(el('b',null,n),el('span',null,l));$('stats').append(t)});
+ ['all',...new Set(items.map(i=>i.lane))].forEach(l=>{const c=el('button','chip',l==='all'?'All lanes':l);
+  c.setAttribute('aria-pressed',l==='all');c.onclick=()=>{lane=l;document.querySelectorAll('#chips .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));draw()};$('chips').append(c)});
+ $('gen').textContent='Brief generated '+(d.generated||'recently')+'.';draw()
+}).catch(()=>{$('act').replaceChildren(el('div','empty','No brief yet. The agent has not run, or the brief could not load.'))});
+
+/* live scan */
+let scanLane='hackathons';
+document.querySelectorAll('#lanepick .chip').forEach(c=>c.onclick=()=>{scanLane=c.dataset.l;document.querySelectorAll('#lanepick .chip').forEach(x=>x.setAttribute('aria-pressed',x===c))});
+const say=t=>$('scanout').replaceChildren(el('div','empty',t));
+const ago=t=>{const m=Math.max(1,Math.round((Date.now()/1000-t)/60));return m<90?m+' min ago':m<2880?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago'};
+function show(j,title){const o=[...j.items].sort((a,b)=>b.fit-a.fit);
+ const g=el('div','grid2');g.append(...o.map(x=>card(x,x.decision==='act'?'act':x.decision==='abstain'?'abstain':'',true)));
+ const kids=[el('h2',null,title)];
+ if(j.cached_at)kids.push(el('p','hint','Real result from a scan run '+ago(j.cached_at)+'. Pick a different search above to run a fresh one.'));
+ $('scanout').replaceChildren(...kids,g)}
+async function runScan(){const kw=$('kw').value.trim();
+ if(kw.length<3)return say('Say what you are looking for first.');
+ $('go').disabled=true;say('Scanning the web and judging results. This takes about a minute…');
+ try{const r=await fetch('scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lane:scanLane,about:$('about').value,keywords:kw})});
+  const d=await r.json();if(!r.ok)return say(d.error||'Could not start a scan.');
+  for(let i=0;i<60;i++){await new Promise(s=>setTimeout(s,i?3000:400));
+   const j=await(await fetch('scan?job='+d.job,{cache:'no-store'})).json();
+   if(j.status==='done'){if(!j.items.length)return say('Nothing usable came back. Try different words.');
+    const o=[...j.items].sort((a,b)=>b.fit-a.fit);
+    show(j,'Your results');return $('scanout').scrollIntoView({behavior:'smooth'})}
+   if(j.status==='error')return say(j.error)}
+  say('That took too long. Please try again.')}
+ catch(e){say('Could not reach the agent. Please try again.')}
+ finally{$('go').disabled=false}}
+$('go').onclick=runScan;
+fetch('scan?example=0',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.items&&j.items.length&&!$('scanout').children.length)show(j,'A real scan, ready for you: '+j.label)}).catch(()=>{});
+const setLane=l=>{scanLane=l;document.querySelectorAll('#lanepick .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===l))};
+[['AI hackathons','hackathons','AI agents, online, open worldwide','Self-taught developer building AI agents in Python'],
+ ['CS scholarships','scholarships','fully funded computer science masters, international students','Computer science student'],
+ ['Remote junior jobs','jobs','remote junior Python developer open worldwide','Self-taught developer']]
+ .forEach(([t,l,k,a])=>{const b=el('button','chip','▶ '+t);b.onclick=()=>{setLane(l);$('kw').value=k;$('about').value=a;runScan()};$('examples').append(b)});
+
+/* rule lab */
+function lab(){const a=+$('fa').value,b=+$('fb').value;$('va').textContent=a;$('vb').textContent=b;
+ const conf=Math.max(0,1-Math.abs(a-b)/100-($('fd').checked?.25:0)),fit=Math.round((a+b)/2);
+ const d=conf<.75?'Abstain: it stays quiet':(fit>=70?'Act: it interrupts you':'Skip: not good enough');
+ $('verdict').innerHTML='Confidence <b>'+conf.toFixed(2)+'</b> · average fit <b>'+fit+'</b><br>Decision: <b>'+d+'</b>'}
+['fa','fb','fd'].forEach(i=>$(i).addEventListener('input',lab));lab();
+
+/* faq */
+[['What is Second Helping?','An agent that hunts hackathons, scholarships and jobs for you. Its main skill is staying quiet unless it is sure.'],
+['What are the advocate and the skeptic?','Two separate AI judgements of the same find. One looks for reasons to act, the other for reasons to skip. Their agreement becomes the confidence score.'],
+['Why did it keep something quiet?','The two judges disagreed too much. Those items sit under "Not sure" so you can tell it who was right.'],
+['How does Try it live work?','It runs the same agent on your words: a live web search, then the advocate and the skeptic judge up to 3 results. To protect the free credits behind it, each visitor gets 3 scans an hour.'],
+['Where do opportunities come from?','Live web searches, run through connectors. The brief shows when it was last generated.'],
+['What do the buttons do?','"More like this" and "Not for me" are saved as taste memory. The next run uses them when judging similar finds.'],
+['Does it apply for me?','No. It can read, judge and draft. It cannot apply, send or pay.'],
+['Is my data safe?','No API keys live on the machine. Credentials sit in a gateway. Anyone can click the feedback buttons, so they are limited to 30 per hour.'],
+['Can an AI judge be wrong?','Yes. That is why there are two, why low confidence means silence, and why you should check any listing before acting on it.']]
+.forEach(([q,a])=>{const d=el('details');d.append(el('summary',null,q),el('p',null,a));$('faqlist').append(d)});
+</script>
+</body>
+</html>

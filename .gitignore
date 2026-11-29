@@ -3,3 +3,4 @@ profile.json
 state.json
 site/
 __pycache__/
+examples_cache.json
