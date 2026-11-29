@@ -164,6 +164,19 @@ class LiveRoomTests(unittest.TestCase):
         self.assertTrue(agent.blocked("https://x.com/a/status/1"))
         self.assertFalse(agent.blocked("https://devpost.com/hackathons"))
 
+    def test_clean_markdown_keeps_words_drops_markup(self):
+        out = agent.clean_markdown("# Hi ![logo](https://x.y/a.webp) see [the rules](https://x.y/r) now https://z.z")
+        self.assertIn("the rules", out)
+        self.assertNotIn("http", out)
+        self.assertNotIn("![", out)
+
+    def test_language_filter_drops_french_keeps_english(self):
+        fr = "Qu'est-ce qu'un hackathon ? La veille IA des decideurs francophones. Voir tous les resultats de la recherche dans les contenus de notre site."
+        en = "A hackathon is a event where you build a project with your team and the best projects win prizes for the community."
+        self.assertFalse(agent.looks_english(fr))
+        self.assertTrue(agent.looks_english(en))
+        self.assertTrue(agent.looks_english("Open call. Prize pool."))
+
     def test_lanes_defined(self):
         import live
         self.assertEqual(set(live.LANES), {"hackathons", "scholarships", "jobs"})

@@ -132,6 +132,16 @@ def blocked(url):
     return any(host == h or host.endswith("." + h) for h in BLOCKED_HOSTS)
 
 
+EN_WORDS = {"the", "and", "of", "to", "with", "for", "you", "is", "are", "this", "that", "your"}
+
+
+def looks_english(text):
+    """Cheap language check: the judges and the person read English, so drop other languages.
+    Short snippets are accepted because there is too little text to tell."""
+    words = re.findall(r"[a-z]+", (text or "")[:800].lower())
+    return len(words) < 15 or len(set(words) & EN_WORDS) >= 3
+
+
 def find_tavily(query, n=6):
     base = env("TAVILY_URL")
     body = {"query": query, "max_results": n + 4, "search_depth": "basic"}
@@ -141,7 +151,16 @@ def find_tavily(query, n=6):
         res = call(base, "/search", body)
     return [{"title": r.get("title", ""), "url": r.get("url", ""),
              "text": (r.get("content") or "")[:1200], "source": "tavily"}
-            for r in res.get("results", []) if is_http(r.get("url")) and not blocked(r.get("url"))][:n]
+            for r in res.get("results", []) if is_http(r.get("url")) and not blocked(r.get("url"))
+            and looks_english((r.get("title") or "") + " " + (r.get("content") or ""))][:n]
+
+
+def clean_markdown(text):
+    """Apify returns pages as markdown full of image and link markup. Keep the words."""
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text or "")
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"https?://\S+", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def find_apify(query, n=3):
@@ -169,8 +188,8 @@ def find_apify(query, n=3):
     for it in items if isinstance(items, list) else []:
         meta = it.get("metadata") or {}
         url = meta.get("url") or it.get("url") or ""
-        if is_http(url) and not blocked(url):
-            text = it.get("markdown") or it.get("text") or ""
+        text = clean_markdown(it.get("markdown") or it.get("text") or "")
+        if is_http(url) and not blocked(url) and looks_english(text):
             out.append({"title": meta.get("title") or url, "url": url,
                         "text": text[:1200], "source": "apify"})
     return out
