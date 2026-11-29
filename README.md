@@ -7,7 +7,7 @@ Hackathons, scholarships, remote jobs: the internet is full of them, and most ar
 Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/).
 
 **▶ Live demo:** https://secondhealing-b64ub.sprites.app  (press any ▶ example chip)
-**▶ Demo video:** <!-- DEMO: paste your video / post link here -->
+**▶ Demo video:** <!-- DEMO: https://youtu.be/5NZ3vPjhFuM?si=LNHiDmZJ6pHD-e4K
 
 ---
 
